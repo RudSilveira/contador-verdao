@@ -1,4 +1,4 @@
-﻿// Guarda o app no aparelho para abrir mesmo sem internet no estÃ¡dio.
+﻿// Guarda o app no aparelho para abrir mesmo sem internet no estádio.
 const CACHE = "verdao-v4";
 const ARQUIVOS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
@@ -10,7 +10,7 @@ self.addEventListener("activate", e => {
 });
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
-  // Rede primeiro (pega atualizaÃ§Ãµes), cache se estiver sem sinal.
+  // Rede primeiro (pega atualizações), cache se estiver sem sinal.
   e.respondWith(
     fetch(e.request).then(r => {
       if (r && (r.ok || r.type === "opaque")) { const copia = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copia)); }
