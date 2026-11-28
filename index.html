@@ -45,6 +45,31 @@ footer{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 40px)!important}
 .inst-txt b{font-size:15px}
 .inst-x{flex:none;width:36px;height:36px;border:0;border-radius:50%;background:rgba(0,0,0,.25);color:var(--branco)}
 @media (display-mode: standalone){#instalar{display:none!important}}
+.links-musica{display:grid;gap:14px;margin-bottom:18px}
+.lm{display:grid;gap:8px}
+.lm b{font-family:var(--f-rotulo);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:15px}
+a.lk{text-decoration:none;display:inline-flex;align-items:center;background:var(--campo)}
+a.lk::after{content:"↗";margin-left:6px;color:var(--vivo)}
+.player{background:var(--campo);border:1px solid var(--linha);border-radius:18px;padding:16px;display:grid;gap:10px}
+.p-topo{display:flex;align-items:center;gap:12px;min-width:0}
+.disco{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:900 24px/1 "Arial Black",Arial,sans-serif;color:var(--branco);background:radial-gradient(circle,#006437 0 30%,#0a3a22 31% 33%,#021008 34% 100%);border:2px solid var(--vivo)}
+.disco.gira{animation:gira 3s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.p-info{display:grid;min-width:0}
+.p-rot{font-family:var(--f-rotulo);text-transform:uppercase;letter-spacing:.1em;font-size:12px;color:var(--suave)}
+.p-info b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mBarra{width:100%;accent-color:var(--vivo)}
+.p-tempos{display:flex;justify-content:space-between;font-size:12px;color:var(--suave);font-variant-numeric:tabular-nums;margin-top:-6px}
+.p-ctrl{display:flex;justify-content:center;align-items:center;gap:18px}
+.pc{width:48px;height:48px;border-radius:50%;border:1px solid var(--linha);background:var(--noite);font-size:18px}
+.pc.play{width:64px;height:64px;background:var(--vivo);color:#03140a;border:0;font-size:24px}
+.m-lista{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.m-lista li{display:flex;align-items:center;gap:8px;border-radius:10px;padding:2px 4px 2px 10px;min-width:0}
+.m-lista li.atual{background:rgba(43,189,104,.16)}
+.m-lista li button.nm{all:unset;cursor:pointer;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:8px 0;font-size:15px}
+.m-lista li.atual button.nm{color:var(--vivo);font-weight:600}
+.m-lista li .tirar-m{flex:none;width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:var(--suave);font-size:18px}
+#mAdd{justify-self:start}
 html,body{background:var(--noite);color:var(--branco)}
 body{font-family:var(--f-texto);font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit}
@@ -269,6 +294,57 @@ body.apito .num{animation:brilho 1.2s ease-out 2}
         <p id="tacaTxt">A taça mais desejada da América está a uma partida de distância.</p>
         <p class="dica">Toque no escudo, na taça ou em Ajustes para usar suas próprias imagens.</p>
       </div>
+    </div>
+  </section>
+
+  <section class="secao wrap" id="musica">
+    <h2>Trilha do Verdão</h2>
+    <p class="intro">Abra o hino e os cantos da torcida no seu app de música, ou toque músicas que você tem no celular.</p>
+    <div class="links-musica">
+      <div class="lm">
+        <b>Hino do Palmeiras</b>
+        <div class="linha-btns">
+          <a class="mini lk" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=hino+do+palmeiras+oficial">YouTube</a>
+          <a class="mini lk" target="_blank" rel="noopener" href="https://open.spotify.com/search/hino%20do%20palmeiras">Spotify</a>
+          <a class="mini lk" target="_blank" rel="noopener" href="https://music.youtube.com/search?q=hino+do+palmeiras">YT Music</a>
+          <a class="mini lk" target="_blank" rel="noopener" href="https://www.deezer.com/search/hino%20do%20palmeiras">Deezer</a>
+        </div>
+      </div>
+      <div class="lm">
+        <b>Cantos da torcida</b>
+        <div class="linha-btns">
+          <a class="mini lk" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=cantos+da+torcida+do+palmeiras">YouTube</a>
+          <a class="mini lk" target="_blank" rel="noopener" href="https://open.spotify.com/search/torcida%20palmeiras">Spotify</a>
+          <a class="mini lk" target="_blank" rel="noopener" href="https://music.youtube.com/search?q=cantos+torcida+palmeiras">YT Music</a>
+          <a class="mini lk" target="_blank" rel="noopener" href="https://www.deezer.com/search/torcida%20palmeiras">Deezer</a>
+        </div>
+      </div>
+      <div class="lm">
+        <b>Gols e narrações históricas</b>
+        <div class="linha-btns">
+          <a class="mini lk" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=palmeiras+libertadores+gols+narra%C3%A7%C3%A3o">YouTube</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="player">
+      <div class="p-topo">
+        <span class="disco" id="mDisco" aria-hidden="true">P</span>
+        <div class="p-info">
+          <span class="p-rot">Tocando do celular</span>
+          <b id="mNome">Nenhuma música escolhida</b>
+        </div>
+      </div>
+      <input type="range" id="mBarra" min="0" max="1000" value="0" aria-label="Posição da música">
+      <div class="p-tempos"><span id="mAgora">0:00</span><span id="mTotal">0:00</span></div>
+      <div class="p-ctrl">
+        <button class="pc" id="mAnt" type="button" aria-label="Música anterior">⏮</button>
+        <button class="pc play" id="mPlay" type="button" aria-label="Tocar">▶</button>
+        <button class="pc" id="mProx" type="button" aria-label="Próxima música">⏭</button>
+      </div>
+      <ol class="m-lista" id="mLista"></ol>
+      <button class="btn" id="mAdd" type="button">+ Escolher músicas do celular</button>
+      <input type="file" id="inMus" accept="audio/*" multiple hidden>
     </div>
   </section>
 
@@ -736,6 +812,101 @@ body.apito .num{animation:brilho 1.2s ease-out 2}
   montarBarra(); textoJogo(); tick(true);
   setInterval(() => tick(false), 200);
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+
+  /* ---------- Músicas do celular ---------- */
+  const BANCO = new Promise(res => {
+    try{
+      const r = indexedDB.open("verdao", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("musicas", { keyPath: "id", autoIncrement: true });
+      r.onsuccess = () => res(r.result); r.onerror = () => res(null);
+    }catch(e){ res(null); }
+  });
+  function pedido(modo, fn){
+    return BANCO.then(db => db ? new Promise(res => {
+      try{ const q = fn(db.transaction("musicas", modo).objectStore("musicas")); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }
+      catch(e){ res(null); }
+    }) : null);
+  }
+  const audio = new Audio(); audio.preload = "metadata";
+  let musicas = [], atual = -1, urlAtual = null;
+  const mmss = s => isFinite(s) ? Math.floor(s / 60) + ":" + pad(Math.floor(s % 60)) : "0:00";
+
+  function pintarMusicas(){
+    const ol = $("#mLista"); ol.innerHTML = "";
+    musicas.forEach((m, i) => {
+      const li = document.createElement("li"); if (i === atual) li.className = "atual";
+      const b = document.createElement("button"); b.type = "button"; b.className = "nm"; b.textContent = (i + 1) + ". " + m.nome;
+      b.addEventListener("click", () => tocar(i));
+      const x = document.createElement("button"); x.type = "button"; x.className = "tirar-m"; x.textContent = "×"; x.setAttribute("aria-label", "Remover " + m.nome);
+      x.addEventListener("click", async () => {
+        if (m.id != null) await pedido("readwrite", s => s.delete(m.id));
+        if (i === atual){ audio.pause(); audio.removeAttribute("src"); atual = -1; $("#mNome").textContent = "Nenhuma música escolhida"; }
+        else if (i < atual) atual--;
+        musicas.splice(i, 1); pintarMusicas(); pintarPlay();
+      });
+      li.append(b, x); ol.appendChild(li);
+    });
+    $("#mAdd").textContent = musicas.length ? "+ Adicionar mais músicas" : "+ Escolher músicas do celular";
+  }
+  function pintarPlay(){
+    const tocando = !audio.paused && !!audio.src;
+    $("#mPlay").textContent = tocando ? "❚❚" : "▶";
+    $("#mPlay").setAttribute("aria-label", tocando ? "Pausar" : "Tocar");
+    $("#mDisco").classList.toggle("gira", tocando);
+  }
+  function tocar(i){
+    if (!musicas.length) { $("#inMus").click(); return; }
+    atual = (i + musicas.length) % musicas.length;
+    const m = musicas[atual];
+    if (urlAtual) URL.revokeObjectURL(urlAtual);
+    urlAtual = URL.createObjectURL(m.blob);
+    audio.src = urlAtual;
+    audio.play().catch(() => toast("Não consegui tocar esse arquivo."));
+    $("#mNome").textContent = m.nome;
+    if ("mediaSession" in navigator){
+      try{
+        navigator.mediaSession.metadata = new MediaMetadata({ title: m.nome, artist: "Trilha do Verdão", artwork: [{ src: "icon-512.png", sizes: "512x512", type: "image/png" }] });
+      }catch(e){}
+    }
+    pintarMusicas();
+  }
+  $("#mPlay").addEventListener("click", () => {
+    if (atual < 0) return tocar(0);
+    if (audio.paused) audio.play().catch(() => {}); else audio.pause();
+  });
+  $("#mProx").addEventListener("click", () => musicas.length && tocar(atual + 1));
+  $("#mAnt").addEventListener("click", () => { if (!musicas.length) return; if (audio.currentTime > 3) audio.currentTime = 0; else tocar(atual - 1); });
+  audio.addEventListener("play", pintarPlay);
+  audio.addEventListener("pause", pintarPlay);
+  audio.addEventListener("ended", () => { if (musicas.length > 1 || atual < musicas.length - 1) tocar(atual + 1); else pintarPlay(); });
+  audio.addEventListener("timeupdate", () => {
+    if (!audio.duration) return;
+    $("#mBarra").value = Math.round(audio.currentTime / audio.duration * 1000);
+    $("#mAgora").textContent = mmss(audio.currentTime); $("#mTotal").textContent = mmss(audio.duration);
+  });
+  $("#mBarra").addEventListener("input", e => { if (audio.duration) audio.currentTime = e.target.value / 1000 * audio.duration; });
+  if ("mediaSession" in navigator){
+    try{
+      navigator.mediaSession.setActionHandler("play", () => audio.play());
+      navigator.mediaSession.setActionHandler("pause", () => audio.pause());
+      navigator.mediaSession.setActionHandler("nexttrack", () => tocar(atual + 1));
+      navigator.mediaSession.setActionHandler("previoustrack", () => tocar(atual - 1));
+    }catch(e){}
+  }
+  $("#mAdd").addEventListener("click", () => { $("#inMus").value = ""; $("#inMus").click(); });
+  $("#inMus").addEventListener("change", async e => {
+    const arqs = Array.from(e.target.files || []); let naoSalvou = 0;
+    for (const f of arqs){
+      const nome = f.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim() || "Música";
+      const id = await pedido("readwrite", s => s.add({ nome, blob: f }));
+      if (id == null) naoSalvou++;
+      musicas.push({ id, nome, blob: f });
+    }
+    pintarMusicas();
+    if (arqs.length) toast(naoSalvou ? "Músicas prontas, mas não ficaram salvas: escolha de novo na próxima vez." : (arqs.length === 1 ? "Música adicionada" : arqs.length + " músicas adicionadas"));
+  });
+  pedido("readonly", s => s.getAll()).then(lista => { if (lista && lista.length){ musicas = lista.concat(musicas.filter(m => m.id == null)); pintarMusicas(); } });
+  pintarMusicas();
 
   /* ---------- Instalar como app ---------- */
   const comoApp = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
