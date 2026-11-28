@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Contagem do Verdão</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06180f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Verdão">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+/* Layout: uma coluna estilo placar de estádio — arquibancada à noite no topo, dígitos gigantes, linha do jogo, taça, mural de fotos e ajustes */
+:root{
+  --noite:#06180f;
+  --campo:#0c2a1b;
+  --verde:#006437;
+  --vivo:#2bbd68;
+  --branco:#f3f7f1;
+  --ouro:#dcb553;
+  --suave:#9db9a6;
+  --linha:rgba(243,247,241,.14);
+  --f-placar:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --f-texto:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-rotulo:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;overscroll-behavior-y:none}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+input{-webkit-user-select:text;user-select:text}
+.hero .wrap{padding-top:calc(env(safe-area-inset-top,0px) + 28px)!important}
+footer{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 40px)!important}
+.btn:active,.mini:active,.add:active{transform:scale(.97)}
+html,body{background:var(--noite);color:var(--branco)}
+body{font-family:var(--f-texto);font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ouro);outline-offset:3px;border-radius:6px}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* ---------- Hero / estádio ---------- */
+.hero{position:relative;overflow:hidden;isolation:isolate}
+.hero canvas,.hero .foto-estadio{position:absolute;inset:0;width:100%;height:100%;z-index:-2;display:block}
+.hero .foto-estadio{object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(6,24,15,.15) 0%,rgba(6,24,15,.35) 45%,var(--noite) 100%)}
+.hero .wrap{padding-block:28px 44px;min-width:0;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.escudo{width:clamp(78px,22vw,112px);aspect-ratio:100/116;max-width:100%;padding:0;border:0;background:none;filter:drop-shadow(0 6px 18px rgba(0,0,0,.55))}
+.escudo svg,.escudo img{width:100%;height:100%;display:block;object-fit:contain}
+.eyebrow{font-family:var(--f-rotulo);font-weight:600;text-transform:uppercase;letter-spacing:.14em;font-size:13px;color:var(--ouro);margin:0}
+h1{overflow-wrap:anywhere;font-family:var(--f-placar);font-weight:900;font-size:clamp(32px,9.5vw,72px);line-height:.92;margin:4px 0 6px;text-transform:uppercase;letter-spacing:.01em;text-wrap:balance}
+h1 .vs{color:var(--suave);font-weight:700;font-size:.55em;display:block;letter-spacing:.04em}
+.quando{margin:0;color:var(--branco);opacity:.9;font-size:15px}
+
+/* ---------- Placar ---------- */
+.placar{padding-block:8px 8px}
+.fase{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{font-family:var(--f-rotulo);font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:14px;padding:5px 12px;border-radius:999px;background:var(--verde);color:var(--branco);border:1px solid rgba(255,255,255,.18)}
+.pill[data-f="int"]{background:var(--ouro);color:#1d1503}
+.pill[data-f="fim"]{background:var(--branco);color:var(--verde)}
+.pill .ponto{display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:7px;vertical-align:1px}
+.pill[data-f="t1"] .ponto,.pill[data-f="t2"] .ponto{animation:pulsa 1.2s ease-in-out infinite}
+@keyframes pulsa{50%{opacity:.25}}
+.minuto{font-family:var(--f-placar);font-weight:800;font-size:28px;color:var(--vivo);line-height:1}
+.legenda{margin:14px 0 4px;color:var(--suave);font-family:var(--f-rotulo);font-size:18px;font-weight:500;letter-spacing:.02em}
+.digitos{display:flex;align-items:flex-start;justify-content:flex-start;gap:clamp(4px,1.5vw,12px);font-variant-numeric:tabular-nums}
+.grupo{display:flex;flex-direction:column;align-items:center}
+.num{font-family:var(--f-placar);font-weight:900;font-size:clamp(54px,19vw,168px);line-height:.85;letter-spacing:-.01em;color:var(--branco);text-shadow:0 0 28px rgba(43,189,104,.35);min-width:2ch;text-align:center}
+.sep{font-family:var(--f-placar);font-weight:800;font-size:clamp(40px,13vw,130px);line-height:.85;color:var(--vivo);opacity:.8}
+.un{font-family:var(--f-rotulo);font-weight:600;text-transform:uppercase;letter-spacing:.18em;font-size:12px;color:var(--suave);margin-top:8px}
+.sub{margin:16px 0 0;font-size:15px;color:var(--branco);opacity:.85}
+.sub b{font-variant-numeric:tabular-nums;color:var(--vivo);font-weight:600}
+
+/* linha do jogo */
+.linha-jogo{margin-top:22px}
+.barra{position:relative;display:flex;height:14px;border-radius:7px;overflow:hidden;background:#0f3322;border:1px solid var(--linha)}
+.seg{height:100%;position:relative}
+.seg+.seg{border-left:2px solid var(--noite)}
+.seg.int{background:repeating-linear-gradient(135deg,rgba(220,181,83,.22) 0 6px,rgba(220,181,83,.08) 6px 12px)}
+.enchido{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--verde),var(--vivo));width:0;transition:width .6s linear}
+.rotulos{display:flex;margin-top:6px;font-family:var(--f-rotulo);font-size:13px;letter-spacing:.06em;color:var(--suave);text-transform:uppercase}
+.rotulos span{text-align:center}
+
+.acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;border:1px solid var(--linha);background:var(--campo);font-weight:600;font-size:15px;min-height:44px}
+.btn:hover{border-color:var(--vivo)}
+.btn[aria-pressed="true"]{background:var(--verde);border-color:var(--vivo)}
+.btn.prim{background:var(--vivo);border-color:var(--vivo);color:#03140a}
+.btn.perigo{border-color:rgba(255,120,120,.45);color:#ffb4b4}
+
+/* ---------- Taça ---------- */
+.secao{padding-block:36px 8px}
+h2{font-family:var(--f-placar);font-weight:800;text-transform:uppercase;font-size:clamp(28px,7vw,40px);line-height:1;margin:0 0 6px;letter-spacing:.02em}
+.secao p.intro{margin:0 0 18px;color:var(--suave)}
+.taca{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;background:radial-gradient(120% 120% at 0% 0%,rgba(220,181,83,.16),transparent 60%),var(--campo);border:1px solid rgba(220,181,83,.28);border-radius:18px;padding:20px}
+.taca-img{width:clamp(96px,26vw,140px);aspect-ratio:120/200;max-width:100%;padding:0;border:0;background:none;filter:drop-shadow(0 10px 22px rgba(0,0,0,.6))}
+.taca-img svg,.taca-img img{width:100%;height:100%;display:block;object-fit:contain}
+.taca h2{color:var(--ouro)}
+.taca p{margin:0;min-width:0}
+.dica{font-size:13px;color:var(--suave);margin-top:10px!important}
+
+/* ---------- Fotos ---------- */
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.foto{position:relative;aspect-ratio:1;max-width:100%;border-radius:12px;overflow:hidden;background:var(--campo);border:1px solid var(--linha)}
+.foto button.ver{all:unset;cursor:pointer;display:block;width:100%;height:100%}
+.foto img{width:100%;height:100%;object-fit:cover;display:block}
+.foto .tirar{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:18px;line-height:30px;text-align:center;padding:0}
+.add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px dashed rgba(43,189,104,.55);background:transparent;color:var(--vivo);font-family:var(--f-rotulo);font-weight:600;text-transform:uppercase;letter-spacing:.08em;font-size:13px;border-radius:12px;aspect-ratio:1;max-width:100%}
+.add b{font-size:34px;line-height:1;font-family:var(--f-placar)}
+.vazio{grid-column:1/-1;color:var(--suave);font-size:14px;margin:0}
+
+/* ---------- Ajustes ---------- */
+details.ajustes{margin-top:8px;border:1px solid var(--linha);border-radius:16px;background:var(--campo)}
+details.ajustes summary{list-style:none;cursor:pointer;padding:16px 18px;font-family:var(--f-placar);font-weight:800;text-transform:uppercase;font-size:24px;letter-spacing:.03em;display:flex;justify-content:space-between;align-items:center}
+details.ajustes summary::-webkit-details-marker{display:none}
+details.ajustes summary::after{content:"+";color:var(--vivo);font-size:30px}
+details.ajustes[open] summary::after{content:"–"}
+.corpo{padding:0 18px 20px;display:grid;gap:22px}
+.bloco h3{font-family:var(--f-rotulo);font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:14px;color:var(--ouro);margin:0 0 10px}
+.campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label.campo{display:grid;gap:4px;font-size:14px;color:var(--suave);min-width:0}
+label.campo input{width:100%;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid var(--linha);background:var(--noite);font-size:16px;min-height:44px}
+.linha-btns{display:flex;flex-wrap:wrap;gap:8px}
+.mini{padding:8px 12px;min-height:40px;border-radius:9px;border:1px solid var(--linha);background:var(--noite);font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
+.estado{font-size:14px;color:var(--suave);margin:8px 0 0}
+.estado b{color:var(--branco);font-weight:600}
+.img-linha{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--linha)}
+.img-linha:first-of-type{border-top:0}
+
+footer{padding-block:36px 40px;text-align:center;font-family:var(--f-placar);font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:22px;color:var(--vivo)}
+footer small{display:block;font-family:var(--f-texto);font-weight:400;text-transform:none;letter-spacing:0;font-size:13px;color:var(--suave);margin-top:6px}
+
+/* lightbox e aviso */
+.lb{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 16px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 16px) max(16px,env(safe-area-inset-left,0px))}
+.lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
+.lb .fechar{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:max(12px,env(safe-area-inset-right,0px));width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.15);font-size:22px;color:#fff}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);transform:translateX(-50%);z-index:60;background:var(--branco);color:var(--noite);padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;max-width:calc(100% - 32px);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+body.apito .num{animation:brilho 1.2s ease-out 2}
+@keyframes brilho{30%{color:var(--ouro);text-shadow:0 0 40px rgba(220,181,83,.8)}}
+
+@media (max-width:420px){
+  .hero .wrap{gap:14px}
+  .taca{grid-template-columns:1fr;justify-items:center;text-align:center}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+
+</head>
+<body>
+<header class="hero">
+  <canvas id="estadio" aria-hidden="true"></canvas>
+  <img id="fotoEstadio" class="foto-estadio" alt="" hidden>
+  <div class="wrap">
+    <button class="escudo" id="escudoBtn" type="button" aria-label="Escudo — toque para trocar pela sua imagem">
+      <svg id="escudoSvg" viewBox="0 0 100 116" aria-hidden="true">
+        <defs>
+          <linearGradient id="gEsc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a7a45"/><stop offset="1" stop-color="#004a28"/></linearGradient>
+        </defs>
+        <path d="M50 3 L93 15 V56 C93 85 73 103 50 113 C27 103 7 85 7 56 V15 Z" fill="url(#gEsc)" stroke="#f3f7f1" stroke-width="4"/>
+        <path d="M50 11 L86 21 V56 C86 80 69 96 50 105 C31 96 14 80 14 56 V21 Z" fill="none" stroke="#f3f7f1" stroke-opacity=".45" stroke-width="1.5"/>
+        <polygon points="50,18 52.6,25.2 60.2,25.4 54.2,30 56.3,37.4 50,33 43.7,37.4 45.8,30 39.8,25.4 47.4,25.2" fill="#dcb553"/>
+        <text x="50" y="88" text-anchor="middle" font-family="'Big Shoulders Display','Arial Narrow',Impact,sans-serif" font-weight="900" font-size="58" fill="#f3f7f1">P</text>
+      </svg>
+      <img id="escudoImg" alt="Escudo" hidden>
+    </button>
+    <div>
+      <p class="eyebrow">Final da Libertadores</p>
+      <h1>Palmeiras<span class="vs" id="vsTxt" hidden></span></h1>
+      <p class="quando" id="quando">Sábado, 28 de novembro · 17h00</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="placar wrap" aria-live="polite">
+    <div class="fase">
+      <span class="pill" id="pill" data-f="pre"><span class="ponto"></span><span id="pillTxt">Pré-jogo</span></span>
+      <span class="minuto" id="minuto" hidden></span>
+    </div>
+    <p class="legenda" id="legenda">Faltam para o apito inicial</p>
+    <div class="digitos" role="timer" aria-label="Contagem regressiva">
+      <div class="grupo" id="gH"><span class="num" id="hh">00</span><span class="un">Horas</span></div>
+      <span class="sep" id="sH">:</span>
+      <div class="grupo"><span class="num" id="mm">00</span><span class="un">Min</span></div>
+      <span class="sep">:</span>
+      <div class="grupo"><span class="num" id="ss">00</span><span class="un">Seg</span></div>
+    </div>
+    <p class="sub" id="sub"></p>
+
+    <div class="linha-jogo" aria-hidden="true">
+      <div class="barra" id="barra">
+        <div class="enchido" id="enchido"></div>
+      </div>
+      <div class="rotulos" id="rotulos"></div>
+    </div>
+
+    <div class="acoes">
+      <button class="btn" id="btnTela" type="button" aria-pressed="false">Manter tela acesa</button>
+      <button class="btn" id="btnSom" type="button" aria-pressed="false">Apito: desligado</button>
+    </div>
+  </section>
+
+  <section class="secao wrap">
+    <div class="taca">
+      <button class="taca-img" id="tacaBtn" type="button" aria-label="Taça — toque para trocar pela sua imagem">
+        <svg id="tacaSvg" viewBox="0 0 120 200" aria-hidden="true">
+          <defs>
+            <linearGradient id="gOuro" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#8a6a1c"/><stop offset=".35" stop-color="#f6dc8a"/><stop offset=".55" stop-color="#dcb553"/><stop offset="1" stop-color="#7a5c16"/>
+            </linearGradient>
+            <linearGradient id="gMadeira" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2e18"/><stop offset="1" stop-color="#26160a"/></linearGradient>
+          </defs>
+          <!-- figura no topo -->
+          <circle cx="60" cy="13" r="6" fill="url(#gOuro)"/>
+          <path d="M53 21 Q60 18 67 21 L69 33 L64 33 L63 41 L57 41 L56 33 L51 33 Z" fill="url(#gOuro)"/>
+          <circle cx="60" cy="44" r="5" fill="url(#gOuro)"/>
+          <!-- alças -->
+          <path d="M40 56 C18 54 18 88 46 94" fill="none" stroke="url(#gOuro)" stroke-width="5" stroke-linecap="round"/>
+          <path d="M80 56 C102 54 102 88 74 94" fill="none" stroke="url(#gOuro)" stroke-width="5" stroke-linecap="round"/>
+          <!-- bojo -->
+          <path d="M36 50 Q36 98 60 108 Q84 98 84 50 Z" fill="url(#gOuro)"/>
+          <ellipse cx="60" cy="50" rx="24" ry="5" fill="#f6dc8a"/>
+          <ellipse cx="60" cy="50" rx="19" ry="3" fill="#a8842a"/>
+          <path d="M44 62 Q46 90 58 100" fill="none" stroke="#fff6d4" stroke-opacity=".55" stroke-width="2.5"/>
+          <!-- haste -->
+          <rect x="55" y="106" width="10" height="16" fill="url(#gOuro)"/>
+          <ellipse cx="60" cy="114" rx="9" ry="4" fill="url(#gOuro)"/>
+          <path d="M44 122 L76 122 L82 136 L38 136 Z" fill="url(#gOuro)"/>
+          <!-- base de madeira com plaquinhas -->
+          <rect x="30" y="136" width="60" height="58" rx="2" fill="url(#gMadeira)"/>
+          <g fill="#dcb553" opacity=".85">
+            <rect x="35" y="142" width="14" height="6"/><rect x="53" y="142" width="14" height="6"/><rect x="71" y="142" width="14" height="6"/>
+            <rect x="35" y="152" width="14" height="6"/><rect x="53" y="152" width="14" height="6"/><rect x="71" y="152" width="14" height="6"/>
+            <rect x="35" y="162" width="14" height="6"/><rect x="53" y="162" width="14" height="6"/><rect x="71" y="162" width="14" height="6"/>
+            <rect x="35" y="172" width="14" height="6"/><rect x="53" y="172" width="14" height="6"/><rect x="71" y="172" width="14" height="6"/>
+            <rect x="35" y="182" width="14" height="6"/><rect x="53" y="182" width="14" height="6"/><rect x="71" y="182" width="14" height="6" fill="#2bbd68"/>
+          </g>
+        </svg>
+        <img id="tacaImg" alt="Taça" hidden>
+      </button>
+      <div>
+        <h2>Rumo à Glória Eterna</h2>
+        <p id="tacaTxt">A taça mais desejada da América está a uma partida de distância.</p>
+        <p class="dica">Toque no escudo, na taça ou em Ajustes para usar suas próprias imagens.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="secao wrap">
+    <h2>Mural da final</h2>
+    <p class="intro">Suas fotos ficam guardadas só neste aparelho.</p>
+    <div class="fotos" id="fotos"></div>
+    <input type="file" id="inFotos" accept="image/*" multiple hidden>
+  </section>
+
+  <section class="secao wrap">
+    <details class="ajustes" id="ajustes">
+      <summary>Ajustes</summary>
+      <div class="corpo">
+        <div class="bloco">
+          <h3>Horário do jogo</h3>
+          <div class="campos">
+            <label class="campo">Data e hora do apito inicial
+              <input type="datetime-local" id="inKick" step="60">
+            </label>
+            <label class="campo">Adversário (opcional)
+              <input type="text" id="inOpp" maxlength="30" placeholder="Ex.: nome do time">
+            </label>
+          </div>
+          <p class="estado" id="estadoJogo"></p>
+        </div>
+
+        <div class="bloco">
+          <h3>Tempo de jogo</h3>
+          <div class="campos">
+            <label class="campo">Intervalo (min)<input type="number" id="inInt" min="0" max="60" inputmode="numeric"></label>
+            <label class="campo">Acréscimos 1º tempo (min)<input type="number" id="inA1" min="0" max="30" inputmode="numeric"></label>
+            <label class="campo">Acréscimos 2º tempo (min)<input type="number" id="inA2" min="0" max="30" inputmode="numeric"></label>
+          </div>
+          <div class="linha-btns" style="margin-top:12px">
+            <button class="mini" id="agoraKick" type="button">O jogo começou agora</button>
+            <button class="mini" id="agora2t" type="button">O 2º tempo começou agora</button>
+            <button class="mini" id="desfaz2t" type="button" hidden>Voltar 2º tempo ao automático</button>
+          </div>
+        </div>
+
+        <div class="bloco">
+          <h3>Acertar o relógio</h3>
+          <p class="estado" style="margin:0 0 10px">Se a contagem estiver adiantada ou atrasada em relação à TV, corrija aqui. Correção atual: <b id="corrTxt">0 s</b></p>
+          <div class="linha-btns">
+            <button class="mini" data-corr="-60" type="button">−1 min</button>
+            <button class="mini" data-corr="-10" type="button">−10 s</button>
+            <button class="mini" data-corr="-1" type="button">−1 s</button>
+            <button class="mini" data-corr="1" type="button">+1 s</button>
+            <button class="mini" data-corr="10" type="button">+10 s</button>
+            <button class="mini" data-corr="60" type="button">+1 min</button>
+            <button class="mini" data-corr="0" type="button">Zerar</button>
+          </div>
+        </div>
+
+        <div class="bloco">
+          <h3>Imagens</h3>
+          <div class="img-linha"><span>Foto do estádio (fundo do topo)</span><span class="linha-btns"><button class="mini" data-trocar="estadio" type="button">Trocar</button><button class="mini" data-voltar="estadio" type="button">Usar desenho</button></span></div>
+          <div class="img-linha"><span>Escudo</span><span class="linha-btns"><button class="mini" data-trocar="escudo" type="button">Trocar</button><button class="mini" data-voltar="escudo" type="button">Usar desenho</button></span></div>
+          <div class="img-linha"><span>Taça</span><span class="linha-btns"><button class="mini" data-trocar="taca" type="button">Trocar</button><button class="mini" data-voltar="taca" type="button">Usar desenho</button></span></div>
+          <input type="file" id="inSlot" accept="image/*" hidden>
+        </div>
+
+        <div class="bloco">
+          <button class="mini" id="resetar" type="button" style="border-color:rgba(255,120,120,.45);color:#ffb4b4">Voltar horário e tempos ao padrão</button>
+        </div>
+      </div>
+    </details>
+  </section>
+</main>
+
+<footer class="wrap">Avanti, Palestra!<small>Horário padrão: 28/11, 17h00 (Brasília). Ajuste em “Ajustes”, se precisar.</small></footer>
+
+<div class="lb" id="lb" hidden><button class="fechar" id="lbFechar" type="button" aria-label="Fechar">✕</button><img id="lbImg" alt="Foto ampliada"></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const MIN = 60000;
+  const DEF = { kick: "2026-11-28T17:00:00-03:00", half: 45, int: 15, a1: 0, a2: 0, corr: 0, s2: null, opp: "", sound: false };
+
+  function load(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
+  function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
+  function drop(k){ try{ localStorage.removeItem(k); }catch(e){} }
+
+  let S = Object.assign({}, DEF, load("verdao.cfg", {}));
+  const persist = () => save("verdao.cfg", S);
+
+  function toast(msg){
+    const t = $("#toast"); t.textContent = msg; t.hidden = false;
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.hidden = true, 2800);
+  }
+
+  /* ---------- Tempo ---------- */
+  const agora = () => Date.now() + S.corr * 1000;
+  function plano(){
+    const K = new Date(S.kick).getTime();
+    const e1 = K + (S.half + S.a1) * MIN;
+    const s2 = S.s2 != null ? S.s2 : e1 + S.int * MIN;
+    const e2 = s2 + (S.half + S.a2) * MIN;
+    return { K, e1, s2, e2 };
+  }
+  function fase(t, p){
+    if (t < p.K) return "pre";
+    if (t < p.e1) return "t1";
+    if (t < p.s2) return "int";
+    if (t < p.e2) return "t2";
+    return "fim";
+  }
+  const pad = n => String(n).padStart(2, "0");
+  const fmtHora = ms => new Date(ms).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  function fmtMS(ms){ const s = Math.max(0, Math.ceil(ms / 1000)); return pad(Math.floor(s / 60)) + ":" + pad(s % 60); }
+
+  const NOMES = { pre: "Pré-jogo", t1: "1º tempo", int: "Intervalo", t2: "2º tempo", fim: "Fim de jogo" };
+  let faseAnterior = null, ultimoSeg = null;
+
+  function tick(force){
+    const t = agora(), p = plano(), f = fase(t, p);
+    const seg = Math.floor(t / 1000);
+    if (!force && seg === ultimoSeg && f === faseAnterior) return;
+    ultimoSeg = seg;
+
+    let restante = 0, legenda = "", sub = "", minuto = "";
+    const bola2 = (S.half + S.a2) * MIN;
+    if (f === "pre"){
+      restante = p.K - t;
+      legenda = "Faltam para o apito inicial";
+      sub = "Bola rola às <b>" + fmtHora(p.K) + "</b> · fim previsto às <b>" + fmtHora(p.e2) + "</b>";
+    } else if (f === "t1"){
+      restante = p.e1 - t;
+      legenda = "Faltam para o fim do 1º tempo";
+      const m = Math.floor((t - p.K) / MIN) + 1;
+      minuto = m > S.half ? S.half + "+" + (m - S.half) + "’" : m + "’";
+      sub = "Bola rolando que ainda falta no jogo: <b>" + fmtMS(restante + bola2) + "</b>";
+    } else if (f === "int"){
+      restante = p.s2 - t;
+      legenda = "Faltam para o 2º tempo";
+      sub = "Volta às <b>" + fmtHora(p.s2) + "</b> · ainda faltam <b>" + fmtMS(bola2) + "</b> de bola rolando";
+    } else if (f === "t2"){
+      restante = p.e2 - t;
+      legenda = "Faltam para o apito final";
+      const m = Math.floor((t - p.s2) / MIN) + 1 + S.half;
+      const tot = S.half * 2;
+      minuto = m > tot ? tot + "+" + (m - tot) + "’" : m + "’";
+      sub = "Termina às <b>" + fmtHora(p.e2) + "</b>";
+    } else {
+      legenda = "Apito final";
+      sub = "Fim de jogo. Avanti, Palestra!";
+    }
+
+    const s = Math.max(0, Math.ceil(restante / 1000));
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+    const mostraH = f === "pre" || h > 0;
+    $("#gH").hidden = !mostraH; $("#sH").hidden = !mostraH;
+    $("#hh").textContent = pad(h);
+    $("#mm").textContent = pad(mostraH ? m : Math.floor(s / 60));
+    $("#ss").textContent = pad(ss);
+    $("#legenda").textContent = legenda;
+    $("#sub").innerHTML = sub;
+    $("#pill").dataset.f = f;
+    $("#pillTxt").textContent = NOMES[f];
+    $("#minuto").hidden = !minuto; $("#minuto").textContent = minuto;
+    document.title = (f === "fim" ? "Fim de jogo" : (mostraH ? pad(h) + ":" : "") + pad(mostraH ? m : Math.floor(s / 60)) + ":" + pad(ss)) + " · Verdão";
+
+    // barra
+    const total = p.e2 - p.K;
+    const prog = f === "pre" ? 0 : Math.min(1, (t - p.K) / total);
+    $("#enchido").style.width = (prog * 100).toFixed(2) + "%";
+
+    if (f === "fim") $("#tacaTxt").textContent = "Fim de jogo. Seja qual for a história de hoje, o Palmeiras segue no coração.";
+    else $("#tacaTxt").textContent = "A taça mais desejada da América está a uma partida de distância.";
+
+    if (faseAnterior && faseAnterior !== f) {
+      apito(f === "fim" ? 3 : 2);
+      document.body.classList.remove("apito"); void document.body.offsetWidth; document.body.classList.add("apito");
+    }
+    faseAnterior = f;
+  }
+
+  function montarBarra(){
+    const p = plano();
+    const partes = [
+      ["t1", "1º tempo", p.e1 - p.K],
+      ["int", "Int.", p.s2 - p.e1],
+      ["t2", "2º tempo", p.e2 - p.s2]
+    ];
+    const total = p.e2 - p.K;
+    const barra = $("#barra");
+    barra.querySelectorAll(".seg").forEach(n => n.remove());
+    const rot = $("#rotulos"); rot.innerHTML = "";
+    partes.forEach(([id, nome, dur]) => {
+      const w = Math.max(0, dur / total * 100) + "%";
+      const d = document.createElement("div"); d.className = "seg " + id; d.style.width = w; barra.appendChild(d);
+      const r = document.createElement("span"); r.style.width = w; r.textContent = nome; rot.appendChild(r);
+    });
+  }
+
+  function textoJogo(){
+    const p = plano();
+    const d = new Date(p.K);
+    const dia = d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+    $("#quando").textContent = dia.charAt(0).toUpperCase() + dia.slice(1) + " · " + fmtHora(p.K).replace(":", "h");
+    $("#estadoJogo").innerHTML = "Apito inicial <b>" + fmtHora(p.K) + "</b> · 2º tempo <b>" + fmtHora(p.s2) + "</b> · apito final <b>" + fmtHora(p.e2) + "</b>";
+    const vs = $("#vsTxt");
+    if (S.opp.trim()){ vs.hidden = false; vs.textContent = "× " + S.opp.trim(); } else { vs.hidden = true; }
+    $("#corrTxt").textContent = (S.corr > 0 ? "+" : S.corr < 0 ? "−" : "") + Math.abs(S.corr) + " s" + (S.corr ? " (" + (S.corr > 0 ? "à frente" : "atrás") + ")" : "");
+    $("#desfaz2t").hidden = S.s2 == null;
+  }
+
+  function atualizarTudo(){ persist(); montarBarra(); textoJogo(); tick(true); }
+
+  /* ---------- Ajustes ---------- */
+  function paraLocal(ms){ const d = new Date(ms); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+  function preencher(){
+    $("#inKick").value = paraLocal(new Date(S.kick).getTime());
+    $("#inOpp").value = S.opp;
+    $("#inInt").value = S.int; $("#inA1").value = S.a1; $("#inA2").value = S.a2;
+  }
+  $("#inKick").addEventListener("change", e => {
+    const d = new Date(e.target.value);
+    if (isNaN(d)) return;
+    S.kick = d.toISOString(); S.s2 = null; atualizarTudo(); toast("Horário do jogo atualizado");
+  });
+  $("#inOpp").addEventListener("input", e => { S.opp = e.target.value; persist(); textoJogo(); });
+  [["#inInt", "int", 60], ["#inA1", "a1", 30], ["#inA2", "a2", 30]].forEach(([sel, k, max]) => {
+    $(sel).addEventListener("input", e => {
+      const v = parseInt(e.target.value, 10);
+      if (isNaN(v)) return;
+      S[k] = Math.min(max, Math.max(0, v)); atualizarTudo();
+    });
+  });
+  $("#agoraKick").addEventListener("click", () => {
+    S.kick = new Date(agora()).toISOString(); S.s2 = null; preencher(); atualizarTudo(); toast("Contagem do 1º tempo iniciada agora");
+  });
+  $("#agora2t").addEventListener("click", () => { S.s2 = agora(); atualizarTudo(); toast("Contagem do 2º tempo iniciada agora"); });
+  $("#desfaz2t").addEventListener("click", () => { S.s2 = null; atualizarTudo(); toast("2º tempo voltou ao cálculo automático"); });
+  document.querySelectorAll("[data-corr]").forEach(b => b.addEventListener("click", () => {
+    const v = parseInt(b.dataset.corr, 10);
+    S.corr = v === 0 ? 0 : Math.max(-3600, Math.min(3600, S.corr + v));
+    atualizarTudo();
+  }));
+  let resetArmado = null;
+  $("#resetar").addEventListener("click", e => {
+    const b = e.currentTarget;
+    if (!resetArmado){
+      b.textContent = "Toque de novo para confirmar";
+      resetArmado = setTimeout(() => { resetArmado = null; b.textContent = "Voltar horário e tempos ao padrão"; }, 4000);
+      return;
+    }
+    clearTimeout(resetArmado); resetArmado = null; b.textContent = "Voltar horário e tempos ao padrão";
+    S = Object.assign({}, DEF, { opp: S.opp, sound: S.sound });
+    preencher(); atualizarTudo(); toast("Padrão restaurado: 28/11 às 17h00");
+  });
+
+  /* ---------- Som e tela ---------- */
+  let actx = null;
+  function apito(vezes){
+    if (!S.sound || !actx) return;
+    try{
+      const t0 = actx.currentTime;
+      for (let i = 0; i < vezes; i++){
+        const d = i * 0.4, longo = i === vezes - 1 ? 0.7 : 0.25;
+        const o = actx.createOscillator(), g = actx.createGain(), lfo = actx.createOscillator(), lg = actx.createGain();
+        o.type = "square"; o.frequency.value = 2800; lfo.frequency.value = 30; lg.gain.value = 160;
+        lfo.connect(lg); lg.connect(o.frequency);
+        g.gain.setValueAtTime(0, t0 + d);
+        g.gain.linearRampToValueAtTime(0.07, t0 + d + 0.02);
+        g.gain.setValueAtTime(0.07, t0 + d + longo);
+        g.gain.linearRampToValueAtTime(0, t0 + d + longo + 0.05);
+        o.connect(g); g.connect(actx.destination);
+        o.start(t0 + d); lfo.start(t0 + d); o.stop(t0 + d + longo + 0.1); lfo.stop(t0 + d + longo + 0.1);
+      }
+    }catch(e){}
+  }
+  function pintarSom(){ const b = $("#btnSom"); b.setAttribute("aria-pressed", S.sound); b.textContent = S.sound ? "Apito: ligado" : "Apito: desligado"; }
+  $("#btnSom").addEventListener("click", () => {
+    S.sound = !S.sound; persist(); pintarSom();
+    if (S.sound){
+      try{ actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); }catch(e){}
+      apito(1); toast("O apito toca a cada mudança de fase");
+    }
+  });
+
+  let trava = null, querTrava = false;
+  async function pedirTrava(){
+    try{ trava = await navigator.wakeLock.request("screen"); trava.addEventListener("release", () => { trava = null; }); return true; }
+    catch(e){ return false; }
+  }
+  $("#btnTela").addEventListener("click", async () => {
+    const b = $("#btnTela");
+    if (querTrava){ querTrava = false; try{ trava && trava.release(); }catch(e){} b.setAttribute("aria-pressed", "false"); b.textContent = "Manter tela acesa"; return; }
+    if (!("wakeLock" in navigator) || !(await pedirTrava())){ toast("Este aparelho não deixou. Desative o bloqueio automático da tela."); return; }
+    querTrava = true; b.setAttribute("aria-pressed", "true"); b.textContent = "Tela acesa ✓";
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible"){ if (querTrava && !trava) pedirTrava(); tick(true); }
+  });
+
+  /* ---------- Imagens ---------- */
+  function encolher(file, max, q){
+    return new Promise((res, rej) => {
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        res(c.toDataURL(file.type === "image/png" ? "image/png" : "image/jpeg", q));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("imagem")); };
+      img.src = url;
+    });
+  }
+
+  // escudo, estádio, taça
+  const SLOTS = {
+    escudo: { svg: "#escudoSvg", img: "#escudoImg", max: 500 },
+    taca: { svg: "#tacaSvg", img: "#tacaImg", max: 600 },
+    estadio: { svg: "#estadio", img: "#fotoEstadio", max: 1400 }
+  };
+  function aplicarSlot(nome){
+    const s = SLOTS[nome], data = load("verdao.img." + nome, null);
+    $(s.img).hidden = !data; $(s.svg).style.display = data ? "none" : "";
+    if (data) $(s.img).src = data; else $(s.img).removeAttribute("src");
+    if (nome === "estadio" && !data) desenharEstadio();
+  }
+  let slotAlvo = null;
+  function escolherSlot(nome){ slotAlvo = nome; $("#inSlot").value = ""; $("#inSlot").click(); }
+  $("#escudoBtn").addEventListener("click", () => escolherSlot("escudo"));
+  $("#tacaBtn").addEventListener("click", () => escolherSlot("taca"));
+  document.querySelectorAll("[data-trocar]").forEach(b => b.addEventListener("click", () => escolherSlot(b.dataset.trocar)));
+  document.querySelectorAll("[data-voltar]").forEach(b => b.addEventListener("click", () => { drop("verdao.img." + b.dataset.voltar); aplicarSlot(b.dataset.voltar); toast("Desenho original de volta"); }));
+  $("#inSlot").addEventListener("change", async e => {
+    const f = e.target.files[0]; if (!f || !slotAlvo) return;
+    try{
+      const data = await encolher(f, SLOTS[slotAlvo].max, 0.8);
+      if (!save("verdao.img." + slotAlvo, data)) { toast("Sem espaço no aparelho. Remova algumas fotos do mural."); return; }
+      aplicarSlot(slotAlvo); toast("Imagem trocada");
+    }catch(err){ toast("Não consegui abrir essa imagem. Tente outra."); }
+  });
+
+  // mural
+  let fotos = load("verdao.fotos", []);
+  function pintarFotos(){
+    const g = $("#fotos"); g.innerHTML = "";
+    const add = document.createElement("button");
+    add.type = "button"; add.className = "add"; add.innerHTML = "<b>+</b>Adicionar fotos";
+    add.addEventListener("click", () => { $("#inFotos").value = ""; $("#inFotos").click(); });
+    g.appendChild(add);
+    fotos.forEach((src, i) => {
+      const d = document.createElement("div"); d.className = "foto";
+      const v = document.createElement("button"); v.type = "button"; v.className = "ver"; v.setAttribute("aria-label", "Ampliar foto " + (i + 1));
+      const im = document.createElement("img"); im.src = src; im.alt = ""; v.appendChild(im);
+      v.addEventListener("click", () => { $("#lbImg").src = src; $("#lb").hidden = false; });
+      const x = document.createElement("button"); x.type = "button"; x.className = "tirar"; x.textContent = "×"; x.setAttribute("aria-label", "Remover foto " + (i + 1));
+      x.addEventListener("click", () => { fotos.splice(i, 1); save("verdao.fotos", fotos); pintarFotos(); });
+      d.append(v, x); g.appendChild(d);
+    });
+    if (!fotos.length){
+      const p = document.createElement("p"); p.className = "vazio";
+      p.textContent = "Coloque aqui a camisa, a turma reunida, o ingresso, a festa. Toque em “Adicionar fotos”.";
+      g.appendChild(p);
+    }
+  }
+  $("#inFotos").addEventListener("change", async e => {
+    const arq = Array.from(e.target.files || []); let ok = 0;
+    for (const f of arq){
+      try{
+        const data = await encolher(f, 1000, 0.75);
+        fotos.push(data);
+        if (!save("verdao.fotos", fotos)){ fotos.pop(); toast("Sem espaço no aparelho. Remova uma foto antes."); break; }
+        ok++;
+      }catch(err){}
+    }
+    pintarFotos();
+    if (ok) toast(ok === 1 ? "Foto adicionada" : ok + " fotos adicionadas");
+  });
+  $("#lbFechar").addEventListener("click", () => { $("#lb").hidden = true; });
+  $("#lb").addEventListener("click", e => { if (e.target.id === "lb") $("#lb").hidden = true; });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") $("#lb").hidden = true; });
+
+  /* ---------- Estádio desenhado ---------- */
+  function rnd(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function desenharEstadio(){
+    const c = $("#estadio"); if (c.style.display === "none") return;
+    const r = c.getBoundingClientRect(); if (!r.width) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr);
+    const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const W = r.width, H = r.height, R = rnd(1914);
+
+    const ceu = g.createLinearGradient(0, 0, 0, H * .4);
+    ceu.addColorStop(0, "#01080a"); ceu.addColorStop(1, "#0b2219");
+    g.fillStyle = ceu; g.fillRect(0, 0, W, H);
+
+    // cobertura
+    g.fillStyle = "#030d08";
+    g.beginPath(); g.moveTo(0, H * .14); g.quadraticCurveTo(W / 2, H * .04, W, H * .14); g.lineTo(W, H * .27); g.lineTo(0, H * .27); g.fill();
+    g.fillStyle = "rgba(255,255,255,.9)";
+    for (let x = W * .05; x < W * .95; x += 14){ const y = H * .255; g.fillRect(x, y, 6, 1.5); }
+
+    // arquibancada
+    const yA = H * .27, yB = H * .6;
+    const arq = g.createLinearGradient(0, yA, 0, yB);
+    arq.addColorStop(0, "#0b1d14"); arq.addColorStop(1, "#123222");
+    g.fillStyle = arq; g.fillRect(0, yA, W, yB - yA);
+    const cores = ["#1f9a55", "#0e6b3a", "#f3f7f1", "#2bbd68", "#0a4a29", "#dfe8de", "#0e6b3a"];
+    const passo = W < 500 ? 4.5 : 5.5;
+    for (let y = yA + 3; y < yB - 2; y += passo){
+      const prof = (y - yA) / (yB - yA);
+      for (let x = 0; x < W; x += passo){
+        if (R() < .12) continue;
+        g.globalAlpha = .35 + prof * .55;
+        g.fillStyle = cores[(R() * cores.length) | 0];
+        g.fillRect(x + R() * 2, y + R() * 1.5, 2.2 + prof, 2.2 + prof);
+      }
+    }
+    g.globalAlpha = 1;
+    // faixa "bandeirão" no meio da torcida
+    g.fillStyle = "rgba(0,100,55,.85)";
+    g.fillRect(W * .3, yA + (yB - yA) * .35, W * .4, (yB - yA) * .28);
+    g.fillStyle = "rgba(243,247,241,.92)";
+    g.font = "900 " + Math.max(12, Math.round(W * .035)) + "px 'Big Shoulders Display', Impact, sans-serif";
+    g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText("AVANTI PALESTRA", W / 2, yA + (yB - yA) * .49);
+
+    // placas
+    g.fillStyle = "#006437"; g.fillRect(0, yB, W, H * .035);
+    g.fillStyle = "rgba(243,247,241,.75)";
+    g.font = "700 " + Math.max(8, Math.round(H * .022)) + "px 'Barlow Condensed', sans-serif";
+    for (let x = 30; x < W; x += 150) g.fillText("FINAL · LIBERTADORES", x + 45, yB + H * .018);
+
+    // gramado em perspectiva
+    const y0 = yB + H * .035, y1 = H * 1.08;
+    const tl = W * .06, tr = W * .94, bl = -W * .45, br = W * 1.45, N = 14;
+    for (let i = 0; i < N; i++){
+      const a = i / N, b = (i + 1) / N;
+      g.fillStyle = i % 2 ? "#13703d" : "#0f6034";
+      g.beginPath();
+      g.moveTo(tl + (tr - tl) * a, y0); g.lineTo(tl + (tr - tl) * b, y0);
+      g.lineTo(bl + (br - bl) * b, y1); g.lineTo(bl + (br - bl) * a, y1); g.fill();
+    }
+    g.strokeStyle = "rgba(255,255,255,.6)"; g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(tl, y0 + 2); g.lineTo(tr, y0 + 2); g.stroke();
+    g.beginPath(); g.moveTo(W / 2, y0 + 2); g.lineTo(W / 2, y1); g.stroke();
+    g.beginPath(); g.ellipse(W / 2, y0 + (y1 - y0) * .42, W * .17, (y1 - y0) * .2, 0, 0, Math.PI * 2); g.stroke();
+
+    // refletores
+    [[W * .1, H * .07], [W * .9, H * .07]].forEach(([x, y]) => {
+      const halo = g.createRadialGradient(x, y, 0, x, y, W * .45);
+      halo.addColorStop(0, "rgba(240,255,235,.55)"); halo.addColorStop(.15, "rgba(200,240,210,.18)"); halo.addColorStop(1, "rgba(200,240,210,0)");
+      g.fillStyle = halo; g.fillRect(0, 0, W, H);
+      g.fillStyle = "#fbfff6";
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) g.fillRect(x - 14 + i * 7.5, y - 6 + j * 6, 5, 4);
+    });
+  }
+  let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if ($("#fotoEstadio").hidden) desenharEstadio(); }, 150); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if ($("#fotoEstadio").hidden) desenharEstadio(); });
+
+  /* ---------- Início ---------- */
+  preencher(); pintarSom(); pintarFotos();
+  ["escudo", "taca", "estadio"].forEach(aplicarSlot);
+  montarBarra(); textoJogo(); tick(true);
+  setInterval(() => tick(false), 200);
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+})();
+</script>
+</body>
+</html>
