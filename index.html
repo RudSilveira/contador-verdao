@@ -218,6 +218,13 @@ body.apito .num{animation:brilho 1.2s ease-out 2}
 </header>
 
 <main>
+  <div class="wrap" id="novaVersao" hidden>
+    <div class="instalar">
+      <span class="inst-icone" aria-hidden="true">↻</span>
+      <div class="inst-txt"><b>Tem versão nova do app</b><span>Toque em Atualizar para ver as novidades.</span></div>
+      <button class="btn prim" id="btnAtualizar2" type="button">Atualizar</button>
+    </div>
+  </div>
   <div class="wrap" id="instalar" hidden>
     <div class="instalar">
       <span class="inst-icone" aria-hidden="true">P</span>
@@ -254,6 +261,7 @@ body.apito .num{animation:brilho 1.2s ease-out 2}
     <div class="acoes">
       <button class="btn" id="btnTela" type="button" aria-pressed="false">Manter tela acesa</button>
       <button class="btn" id="btnSom" type="button" aria-pressed="false">Apito: desligado</button>
+      <button class="btn" id="btnAtualizar" type="button">↻ Atualizar app</button>
     </div>
   </section>
 
@@ -456,7 +464,7 @@ body.apito .num{animation:brilho 1.2s ease-out 2}
   </section>
 </main>
 
-<footer class="wrap">Avanti, Palestra!<small>Horário padrão: 28/11, 17h00 (Brasília). Ajuste em “Ajustes”, se precisar.</small></footer>
+<footer class="wrap">Avanti, Palestra!<small>Horário padrão: 28/11, 17h00 (Brasília). Ajuste em “Ajustes”, se precisar.</small><small id="versaoTxt"></small></footer>
 
 <div class="lb" id="lb" hidden><button class="fechar" id="lbFechar" type="button" aria-label="Fechar">✕</button><img id="lbImg" alt="Foto ampliada"></div>
 <div class="toast" id="toast" hidden></div>
@@ -947,6 +955,36 @@ body.apito .num{animation:brilho 1.2s ease-out 2}
   });
   pedido("readonly", s => s.getAll()).then(lista => { if (lista && lista.length){ musicas = lista.concat(musicas.filter(m => m.id == null)); pintarMusicas(); } });
   pintarMusicas();
+
+  /* ---------- Atualizar o app ---------- */
+  const VERSAO = "5";
+  $("#versaoTxt").textContent = "Versão " + VERSAO;
+  async function atualizarApp(){
+    toast("Atualizando…");
+    try{
+      if ("serviceWorker" in navigator){
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(r => r.update().catch(() => {})));
+      }
+      if ("caches" in window){
+        const ks = await caches.keys();
+        await Promise.all(ks.map(k => caches.delete(k)));
+      }
+    }catch(e){}
+    location.replace(location.pathname + "?v=" + Date.now());
+  }
+  $("#btnAtualizar").addEventListener("click", atualizarApp);
+  $("#btnAtualizar2").addEventListener("click", atualizarApp);
+  async function verSeTemNova(){
+    if (location.protocol !== "https:") return;
+    try{
+      const r = await fetch("versao.json?t=" + Date.now(), { cache: "no-store" });
+      const j = await r.json();
+      $("#novaVersao").hidden = String(j.versao) === VERSAO;
+    }catch(e){}
+  }
+  verSeTemNova();
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") verSeTemNova(); });
 
   /* ---------- Instalar como app ---------- */
   const comoApp = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
