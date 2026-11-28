@@ -57,6 +57,8 @@ footer{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 40px)!important}
 .ficha dt{font-family:var(--f-rotulo);font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--suave)}
 .ficha dd{margin:0;color:var(--branco);min-width:0}
 .p26-placar{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding-top:10px;border-top:1px solid var(--linha);font-size:13px;color:var(--suave)}
+.p26-placar{justify-content:center;text-align:center}
+.p26-placar > span{flex-basis:100%}
 .p26-placar label{display:inline-flex;align-items:center;gap:6px;color:var(--branco);font-weight:600}
 .p26-placar input{width:52px;min-height:40px;text-align:center;border-radius:9px;border:1px solid var(--linha);background:var(--noite);font:800 20px/1 var(--f-placar)}
 @media (max-width:420px){.tit{grid-template-columns:auto 1fr}.tit .lk{grid-column:1/-1;justify-self:start}}
@@ -1005,7 +1007,7 @@ body.apito .num{animation:brilho 1.2s ease-out 2}
   pintarMusicas();
 
   /* ---------- Atualizar o app ---------- */
-  const VERSAO = "10";
+  const VERSAO = "11";
   $("#versaoTxt").textContent = "Versão " + VERSAO;
   async function atualizarApp(){
     toast("Atualizando…");
