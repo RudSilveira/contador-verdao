@@ -45,6 +45,12 @@ footer{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 40px)!important}
 .inst-txt b{font-size:15px}
 .inst-x{flex:none;width:36px;height:36px;border:0;border-radius:50%;background:rgba(0,0,0,.25);color:var(--branco)}
 @media (display-mode: standalone){#instalar{display:none!important}}
+.titulos{display:grid;gap:10px}
+.tit{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;background:var(--campo);border:1px solid var(--linha);border-radius:14px;padding:12px 14px}
+.ano{font-family:var(--f-placar);font-weight:900;font-size:34px;line-height:1;color:var(--ouro);font-variant-numeric:tabular-nums}
+.tit-info{display:grid;min-width:0;font-size:13px;color:var(--suave);line-height:1.35}
+.tit-info b{font-size:16px;color:var(--branco);margin-bottom:2px}
+@media (max-width:420px){.tit{grid-template-columns:auto 1fr}.tit .lk{grid-column:1/-1;justify-self:start}}
 .links-musica{display:grid;gap:14px;margin-bottom:18px}
 .lm{display:grid;gap:8px}
 .lm b{font-family:var(--f-rotulo);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:15px}
@@ -294,6 +300,40 @@ body.apito .num{animation:brilho 1.2s ease-out 2}
         <p id="tacaTxt">A taça mais desejada da América está a uma partida de distância.</p>
         <p class="dica">Toque no escudo, na taça ou em Ajustes para usar suas próprias imagens.</p>
       </div>
+    </div>
+  </section>
+
+  <section class="secao wrap" id="titulos">
+    <h2>Nossas Libertadores</h2>
+    <p class="intro">Reveja os gols das finais que deram a taça ao Palmeiras.</p>
+    <div class="titulos">
+      <article class="tit">
+        <span class="ano">2021</span>
+        <div class="tit-info">
+          <b>Palmeiras 2 × 1 Flamengo</b>
+          <span>27/11/2021 · Centenário, Montevidéu · na prorrogação</span>
+          <span>Gols: Raphael Veiga e Deyverson</span>
+        </div>
+        <a class="mini lk" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=palmeiras+2x1+flamengo+final+libertadores+2021+gols">Ver gols</a>
+      </article>
+      <article class="tit">
+        <span class="ano">2020</span>
+        <div class="tit-info">
+          <b>Palmeiras 1 × 0 Santos</b>
+          <span>30/01/2021 · Maracanã, Rio de Janeiro</span>
+          <span>Gol: Breno Lopes, de cabeça, nos acréscimos</span>
+        </div>
+        <a class="mini lk" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=palmeiras+1x0+santos+final+libertadores+2020+gol+breno+lopes">Ver gol</a>
+      </article>
+      <article class="tit">
+        <span class="ano">1999</span>
+        <div class="tit-info">
+          <b>Palmeiras 2 × 1 Deportivo Cali</b>
+          <span>16/06/1999 · Palestra Itália, São Paulo · 4 × 3 nos pênaltis</span>
+          <span>Gols: Evair (pênalti) e Oséas</span>
+        </div>
+        <a class="mini lk" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=palmeiras+x+deportivo+cali+final+libertadores+1999+gols+p%C3%AAnaltis">Ver gols</a>
+      </article>
     </div>
   </section>
 
