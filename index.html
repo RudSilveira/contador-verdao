@@ -48,7 +48,7 @@ footer{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 40px)!important}
 .links-musica{display:grid;gap:14px;margin-bottom:18px}
 .lm{display:grid;gap:8px}
 .lm b{font-family:var(--f-rotulo);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:15px}
-a.lk{text-decoration:none;display:inline-flex;align-items:center;background:var(--campo)}
+a.lk{text-decoration:none;color:var(--branco);display:inline-flex;align-items:center;background:var(--campo)}
 a.lk::after{content:"↗";margin-left:6px;color:var(--vivo)}
 .player{background:var(--campo);border:1px solid var(--linha);border-radius:18px;padding:16px;display:grid;gap:10px}
 .p-topo{display:flex;align-items:center;gap:12px;min-width:0}
@@ -840,7 +840,7 @@ body.apito .num{animation:brilho 1.2s ease-out 2}
       const x = document.createElement("button"); x.type = "button"; x.className = "tirar-m"; x.textContent = "×"; x.setAttribute("aria-label", "Remover " + m.nome);
       x.addEventListener("click", async () => {
         if (m.id != null) await pedido("readwrite", s => s.delete(m.id));
-        if (i === atual){ audio.pause(); audio.removeAttribute("src"); atual = -1; $("#mNome").textContent = "Nenhuma música escolhida"; }
+        if (i === atual){ audio.pause(); audio.removeAttribute("src"); atual = -1; $("#mNome").textContent = "Nenhuma música escolhida"; $("#mBarra").value = 0; $("#mAgora").textContent = "0:00"; $("#mTotal").textContent = "0:00"; }
         else if (i < atual) atual--;
         musicas.splice(i, 1); pintarMusicas(); pintarPlay();
       });
