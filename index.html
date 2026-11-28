@@ -50,6 +50,12 @@ footer{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 40px)!important}
 .ano{font-family:var(--f-placar);font-weight:900;font-size:34px;line-height:1;color:var(--ouro);font-variant-numeric:tabular-nums}
 .tit-info{display:grid;min-width:0;font-size:13px;color:var(--suave);line-height:1.35}
 .tit-info b{font-size:16px;color:var(--branco);margin-bottom:2px}
+.tit-2026{border-color:var(--vivo);background:radial-gradient(120% 140% at 0% 0%,rgba(43,189,104,.22),transparent 60%),var(--campo)}
+.tit-2026 .ano{color:var(--vivo)}
+.p26-status{color:var(--ouro);font-weight:600}
+.p26-placar{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding-top:10px;border-top:1px solid var(--linha);font-size:13px;color:var(--suave)}
+.p26-placar label{display:inline-flex;align-items:center;gap:6px;color:var(--branco);font-weight:600}
+.p26-placar input{width:52px;min-height:40px;text-align:center;border-radius:9px;border:1px solid var(--linha);background:var(--noite);font:800 20px/1 var(--f-placar)}
 @media (max-width:420px){.tit{grid-template-columns:auto 1fr}.tit .lk{grid-column:1/-1;justify-self:start}}
 .links-musica{display:grid;gap:14px;margin-bottom:18px}
 .lm{display:grid;gap:8px}
@@ -315,6 +321,20 @@ body.apito .num{animation:brilho 1.2s ease-out 2}
     <h2>Nossas Libertadores</h2>
     <p class="intro">Reveja os gols das finais que deram a taça ao Palmeiras.</p>
     <div class="titulos">
+      <article class="tit tit-2026">
+        <span class="ano">2026</span>
+        <div class="tit-info">
+          <b>Palmeiras <span id="p26Placar">×</span> <span id="p26Opp">adversário</span></b>
+          <span id="p26Data">28/11/2026 · 17h00</span>
+          <span id="p26Status" class="p26-status">A próxima Glória Eterna</span>
+        </div>
+        <a class="mini lk" id="p26Link" target="_blank" rel="noopener" hidden href="https://www.youtube.com/results?search_query=palmeiras+final+libertadores+2026+gols">Ver gols</a>
+        <div class="p26-placar">
+          <span>Marque o placar:</span>
+          <label>Palmeiras <input type="number" id="p26Pal" min="0" max="20" inputmode="numeric" placeholder="–"></label>
+          <label><span id="p26OppCurto">Adversário</span> <input type="number" id="p26Adv" min="0" max="20" inputmode="numeric" placeholder="–"></label>
+        </div>
+      </article>
       <article class="tit">
         <span class="ano">2021</span>
         <div class="tit-info">
@@ -566,6 +586,11 @@ body.apito .num{animation:brilho 1.2s ease-out 2}
     if (f === "fim") $("#tacaTxt").textContent = "Fim de jogo. Seja qual for a história de hoje, o Palmeiras segue no coração.";
     else $("#tacaTxt").textContent = "A taça mais desejada da América está a uma partida de distância.";
 
+    // box 2026 em "Nossas Libertadores"
+    const st26 = { pre: "Faltam " + (h > 0 ? h + "h " : "") + m + "min para a bola rolar", t1: "Ao vivo · 1º tempo " + minuto, int: "Ao vivo · intervalo", t2: "Ao vivo · 2º tempo " + minuto, fim: "Fim de jogo" };
+    $("#p26Status").textContent = st26[f];
+    $("#p26Link").hidden = f !== "fim";
+
     if (faseAnterior && faseAnterior !== f) {
       apito(f === "fim" ? 3 : 2);
       document.body.classList.remove("apito"); void document.body.offsetWidth; document.body.classList.add("apito");
@@ -601,7 +626,21 @@ body.apito .num{animation:brilho 1.2s ease-out 2}
     if (S.opp.trim()){ vs.hidden = false; vs.textContent = "× " + S.opp.trim(); } else { vs.hidden = true; }
     $("#corrTxt").textContent = (S.corr > 0 ? "+" : S.corr < 0 ? "−" : "") + Math.abs(S.corr) + " s" + (S.corr ? " (" + (S.corr > 0 ? "à frente" : "atrás") + ")" : "");
     $("#desfaz2t").hidden = S.s2 == null;
+    const opp = S.opp.trim();
+    $("#p26Opp").textContent = opp || "adversário";
+    $("#p26OppCurto").textContent = opp || "Adversário";
+    $("#p26Data").textContent = d.toLocaleDateString("pt-BR") + " · " + fmtHora(p.K).replace(":", "h") + " · Final";
+    const temPlacar = S.g1 !== "" && S.g1 != null && S.g2 !== "" && S.g2 != null;
+    $("#p26Placar").textContent = temPlacar ? S.g1 + " × " + S.g2 : "×";
   }
+  ["#p26Pal", "#p26Adv"].forEach((sel, i) => {
+    $(sel).value = (i ? S.g2 : S.g1) ?? "";
+    $(sel).addEventListener("input", e => {
+      const v = e.target.value === "" ? "" : Math.max(0, Math.min(20, parseInt(e.target.value, 10) || 0));
+      if (i) S.g2 = v; else S.g1 = v;
+      persist(); textoJogo();
+    });
+  });
 
   function atualizarTudo(){ persist(); montarBarra(); textoJogo(); tick(true); }
 
@@ -644,7 +683,7 @@ body.apito .num{animation:brilho 1.2s ease-out 2}
       return;
     }
     clearTimeout(resetArmado); resetArmado = null; b.textContent = "Voltar horário e tempos ao padrão";
-    S = Object.assign({}, DEF, { opp: S.opp, sound: S.sound });
+    S = Object.assign({}, DEF, { opp: S.opp, sound: S.sound, g1: S.g1, g2: S.g2 });
     preencher(); atualizarTudo(); toast("Padrão restaurado: 28/11 às 17h00");
   });
 
@@ -957,7 +996,7 @@ body.apito .num{animation:brilho 1.2s ease-out 2}
   pintarMusicas();
 
   /* ---------- Atualizar o app ---------- */
-  const VERSAO = "5";
+  const VERSAO = "6";
   $("#versaoTxt").textContent = "Versão " + VERSAO;
   async function atualizarApp(){
     toast("Atualizando…");
