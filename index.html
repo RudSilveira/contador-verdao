@@ -39,6 +39,12 @@ input{-webkit-user-select:text;user-select:text}
 .hero .wrap{padding-top:calc(env(safe-area-inset-top,0px) + 28px)!important}
 footer{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 40px)!important}
 .btn:active,.mini:active,.add:active{transform:scale(.97)}
+.instalar{display:flex;align-items:center;gap:12px;margin:4px 0 14px;padding:12px 12px 12px 14px;border-radius:14px;background:var(--verde);border:1px solid var(--vivo)}
+.inst-icone{flex:none;width:42px;height:42px;border-radius:10px;background:#006437;border:2px solid rgba(243,247,241,.5);display:grid;place-items:center;font:900 26px/1 "Arial Black",Arial,sans-serif;color:var(--branco)}
+.inst-txt{flex:1;min-width:0;display:grid;font-size:14px;line-height:1.35}
+.inst-txt b{font-size:15px}
+.inst-x{flex:none;width:36px;height:36px;border:0;border-radius:50%;background:rgba(0,0,0,.25);color:var(--branco)}
+@media (display-mode: standalone){#instalar{display:none!important}}
 html,body{background:var(--noite);color:var(--branco)}
 body{font-family:var(--f-texto);font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit}
@@ -181,6 +187,17 @@ body.apito .num{animation:brilho 1.2s ease-out 2}
 </header>
 
 <main>
+  <div class="wrap" id="instalar" hidden>
+    <div class="instalar">
+      <span class="inst-icone" aria-hidden="true">P</span>
+      <div class="inst-txt">
+        <b>Instale o Verdão como app</b>
+        <span id="instDica">Abre em tela cheia, com ícone próprio e funciona sem internet.</span>
+      </div>
+      <button class="btn prim" id="instBtn" type="button" hidden>Instalar</button>
+      <button class="inst-x" id="instX" type="button" aria-label="Fechar aviso">✕</button>
+    </div>
+  </div>
   <section class="placar wrap" aria-live="polite">
     <div class="fase">
       <span class="pill" id="pill" data-f="pre"><span class="ponto"></span><span id="pillTxt">Pré-jogo</span></span>
@@ -673,12 +690,12 @@ body.apito .num{animation:brilho 1.2s ease-out 2}
     }
     g.globalAlpha = 1;
     // faixa "bandeirão" no meio da torcida
-    g.fillStyle = "rgba(0,100,55,.85)";
+    g.fillStyle = W > 900 ? "rgba(0,100,55,.85)" : "rgba(0,0,0,0)";
     g.fillRect(W * .3, yA + (yB - yA) * .35, W * .4, (yB - yA) * .28);
     g.fillStyle = "rgba(243,247,241,.92)";
     g.font = "900 " + Math.max(12, Math.round(W * .035)) + "px 'Big Shoulders Display', Impact, sans-serif";
     g.textAlign = "center"; g.textBaseline = "middle";
-    g.fillText("AVANTI PALESTRA", W / 2, yA + (yB - yA) * .49);
+    if (W > 900) g.fillText("AVANTI PALESTRA", W / 2, yA + (yB - yA) * .49);
 
     // placas
     g.fillStyle = "#006437"; g.fillRect(0, yB, W, H * .035);
@@ -719,6 +736,31 @@ body.apito .num{animation:brilho 1.2s ease-out 2}
   montarBarra(); textoJogo(); tick(true);
   setInterval(() => tick(false), 200);
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+
+  /* ---------- Instalar como app ---------- */
+  const comoApp = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  let pedidoInstalar = null;
+  function mostrarInstalar(dica, comBotao){
+    if (comoApp || load("verdao.instFechado", false)) return;
+    $("#instDica").innerHTML = dica; $("#instBtn").hidden = !comBotao; $("#instalar").hidden = false;
+  }
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault(); pedidoInstalar = e;
+    mostrarInstalar("Abre em tela cheia, com ícone próprio e funciona sem internet.", true);
+  });
+  $("#instBtn").addEventListener("click", async () => {
+    if (!pedidoInstalar) return;
+    pedidoInstalar.prompt();
+    try{ const r = await pedidoInstalar.userChoice; if (r.outcome === "accepted") $("#instalar").hidden = true; }catch(e){}
+    pedidoInstalar = null; $("#instBtn").hidden = true;
+  });
+  window.addEventListener("appinstalled", () => { $("#instalar").hidden = true; toast("App instalado! Abra pelo ícone Verdão na tela inicial."); });
+  $("#instX").addEventListener("click", () => { $("#instalar").hidden = true; save("verdao.instFechado", true); });
+  if (!comoApp){
+    if (ios) mostrarInstalar("No Safari, toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>.", false);
+    else setTimeout(() => { if (!pedidoInstalar) mostrarInstalar("Toque no menu do navegador (⋮ ou ☰) e escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.", false); }, 2500);
+  }
 })();
 </script>
 </body>
